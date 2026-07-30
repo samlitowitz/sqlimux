@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/samlitowitz/sqlimux/blob/master/assets/schema/config.json",
+  "description": "Targets for SQL IMUX",
+  "type": "object",
+  "properties": {
+    "targets": {
+      "description": "The list of servers to run the query against",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          { "$ref": "#/$defs/mysql" },
+          { "$ref": "#/$defs/postgres" },
+          { "$ref": "#/$defs/sqlite" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "mysql": {
+      "type": "string",
+      "format": "dsn"
+    },
+    "postgres": {
+      "type": "string",
+      "format": "dsn"
+    },
+    "sqlite": {
+      "type": "string",
+      "format": "dsn"
+    }
+  }
+}

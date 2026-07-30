@@ -1,0 +1,27 @@
+version: '3'
+
+vars:
+  TARGETDIR:
+    sh: go env GOBIN
+  BIN: 'sqlimux'
+
+tasks:
+  clean:
+    cmds:
+      - rm -f {{.TARGETDIR}}/{{.BIN}}
+
+  release:
+    cmds:
+      - go build -o {{.TARGETDIR}}//{{.BIN}} ./cmd/{{.BIN}}
+
+  debug:
+    cmds:
+      - go build -o {{.TARGETDIR}}//{{.BIN}} ./cmd/{{.BIN}}
+
+  lint:
+    cmds:
+      - golangci-lint run ./...
+
+  docker-test:
+    cmds:
+      - docker-compose -f docker-compose.dist.yaml run --rm --build go-test

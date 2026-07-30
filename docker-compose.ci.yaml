@@ -1,0 +1,10 @@
+services:
+  go-test-mysql:
+    ports: !reset []
+    volumes: !reset []
+  go-test-postgres:
+    ports: !reset []
+    volumes: !reset []
+  go-test-sqlite:
+    ports: !reset [ ]
+    volumes: !reset [ ]

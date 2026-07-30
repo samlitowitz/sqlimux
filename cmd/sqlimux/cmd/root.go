@@ -4,15 +4,41 @@ import (
 	"github.com/spf13/cobra"
 )
 
+const (
+	TargetFlag = "target"
+)
+
+type SQLFileRequiredError struct{}
+
+func (e SQLFileRequiredError) Error() string {
+	return "[sql-file-to-execute] argument is required"
+}
+
 func Root() *cobra.Command {
-	return &cobra.Command{
-		Use:           "sqlimux",
+	rootCmd := &cobra.Command{
+		Use:           "sqlimux [sql-file-to-execute]",
 		Short:         "SQL IMUX",
 		Long:          "SQL IMUX, run the same query across multiple servers and combine the results",
 		SilenceErrors: true,
 		SilenceUsage:  true,
-		RunE: func(*cobra.Command, []string) error {
+		RunE: func(self *cobra.Command, args []string) error {
+			err := cobra.ExactArgs(1)(self, args)
+			if err != nil {
+				return SQLFileRequiredError{}
+			}
+
+			targetsFile, err := self.Flags().GetString(TargetFlag)
+			if err != nil {
+				return err
+			}
+
 			return nil
 		},
 	}
+	rootCmd.Flags().String(TargetFlag, "", "targets file, see schema definition at https://github.com/samlitowitz/sqlimux/blob/master/assets/schema/targets.json")
+	if err := rootCmd.MarkFlagRequired(TargetFlag); err != nil {
+		panic(err)
+	}
+
+	return rootCmd
 }

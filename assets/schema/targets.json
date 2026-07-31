@@ -10,6 +10,10 @@
       "items": {
         "type": "object",
         "properties": {
+          "targetID": {
+            "description": "Target identifier, included in result set to designate originating target",
+            "type": "string"
+          },
           "type": {
             "type": "string",
             "enum": [
@@ -30,6 +34,7 @@
           }
         ],
         "required": [
+          "targetID",
           "type"
         ],
         "unevaluatedProperties": false

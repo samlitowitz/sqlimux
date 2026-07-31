@@ -1,11 +1,12 @@
 package cmd
 
 import (
+	"github.com/samlitowitz/sqlimux/internal/targets"
 	"github.com/spf13/cobra"
 )
 
 const (
-	TargetFlag = "target"
+	TargetsFlag = "targets"
 )
 
 type SQLFileRequiredError struct{}
@@ -27,16 +28,21 @@ func Root() *cobra.Command {
 				return SQLFileRequiredError{}
 			}
 
-			targetsFile, err := self.Flags().GetString(TargetFlag)
+			targetsFile, err := self.Flags().GetString(TargetsFlag)
 			if err != nil {
 				return err
 			}
+			targetsCfg, err := targets.FromFile(targetsFile)
+			if err != nil {
+				return err
+			}
+			_ = targetsCfg
 
 			return nil
 		},
 	}
-	rootCmd.Flags().String(TargetFlag, "", "targets file, see schema definition at https://github.com/samlitowitz/sqlimux/blob/master/assets/schema/targets.json")
-	if err := rootCmd.MarkFlagRequired(TargetFlag); err != nil {
+	rootCmd.Flags().String(TargetsFlag, "", "targets file, see schema definition at https://github.com/samlitowitz/sqlimux/blob/master/assets/schema/targets.json")
+	if err := rootCmd.MarkFlagRequired(TargetsFlag); err != nil {
 		panic(err)
 	}
 

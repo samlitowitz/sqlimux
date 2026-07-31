@@ -29,11 +29,15 @@ func (dbe DBEngine) IsValid() bool {
 }
 
 type Targets struct {
-	Target []Target `mapstructure:"targets"`
+	Targets []Target `mapstructure:"targets" json:"targets" yaml:"targets"`
 }
 
 type Target struct {
-	Type DBEngine `mapstructure:"type"`
+	TargetID string   `mapstructure:"targetID" json:"targetID" yaml:"targetID"`
+	Type     DBEngine `mapstructure:"type" json:"type" yaml:"type"`
+	// one of
+	// DSN
+	DSN string `mapstructure:"dsn"  json:"dsn" yaml:"dsn"`
 }
 
 func FromFile(targetsFile string) (*Targets, error) {

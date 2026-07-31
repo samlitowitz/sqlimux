@@ -3,7 +3,10 @@ ARG TARGET_MODULE=github.com/samlitowitz/sqlimux
 ############################
 # -- go-build
 ############################
-FROM golang:1.24-alpine AS go-build
+FROM golang:1.26-alpine AS go-build
+
+RUN apk add --update curl git && \
+    rm -rf /var/cache/apk/*
 
 # Install Task
 RUN sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin
@@ -16,20 +19,16 @@ ENV GO111MODULE=on
 RUN --mount=type=cache,mode=0755,target=/go/pkg/mod go mod download
 RUN --mount=type=cache,mode=0755,target=/go/pkg/mod go mod verify
 
-RUN task generate-options && \
-    ./scripts/git-has-changes.sh && \
-    task release
+RUN task release
 
 ############################
 # -- go-test
 ############################
 FROM go-build AS go-test
 
-RUN task generate-test-cases
-
 WORKDIR $GOPATH/src/${TARGET_MODULE}
 
-CMD [ "go", "test", "-v", "./test-cases/..." ]
+CMD [ "go", "test", "-v", "./..." ]
 
 ############################
 # -- go-test-dlv

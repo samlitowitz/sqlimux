@@ -9,7 +9,8 @@ services:
       - DB_USER_FILE=/run/secrets/go-test-db-user
       - DB_PASSWORD_FILE=/run/secrets/go-test-db-password
     depends_on:
-      - go-test-db
+      - go-test-mysql
+      - go-test-postgres
     networks:
       - test
     secrets:
@@ -36,25 +37,6 @@ services:
       - ./data/go-test-db/data:/var/lib/postgresql/data
 
   go-test-postgres:
-    image: postgres:16-alpine
-    environment:
-      - PGDATA=/var/lib/postgresql/data/pgdata
-      - POSTGRES_USER_FILE=/run/secrets/go-test-db-user
-      - POSTGRES_PASSWORD_FILE=/run/secrets/go-test-db-password
-    expose:
-      - 5432
-    ports:
-      - "127.0.0.1:5432:5432"
-    networks:
-      - test
-    secrets:
-      - go-test-db-user
-      - go-test-db-password
-    user: ${DOCKER_USER}
-    volumes:
-      - ./data/go-test-db/data:/var/lib/postgresql/data
-
-  go-test-sqlite:
     image: postgres:16-alpine
     environment:
       - PGDATA=/var/lib/postgresql/data/pgdata

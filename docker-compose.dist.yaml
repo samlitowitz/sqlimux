@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
       target: "go-test"
     environment:
+      - MYSQL_DB_HOST=go-test-mysql:3306
       - POSTGRES_DB_HOST=go-test-postgres:5432
       - DB_USER_FILE=/run/secrets/go-test-db-user
       - DB_PASSWORD_FILE=/run/secrets/go-test-db-password
@@ -18,26 +19,24 @@ services:
       - go-test-db-password
 
   go-test-mysql:
-    image: postgres:16-alpine
+    image: mysql:lts-oraclelinux9
     environment:
-      - PGDATA=/var/lib/postgresql/data/pgdata
-      - POSTGRES_USER_FILE=/run/secrets/go-test-db-user
-      - POSTGRES_PASSWORD_FILE=/run/secrets/go-test-db-password
+      - MYSQL_ROOT_PASSWORD=123456
+      - MYSQL_USER_FILE=/run/secrets/go-test-db-user
+      - MYSQL_PASSWORD_FILE=/run/secrets/go-test-db-password
     expose:
-      - 5432
-#    ports:
-#      - "127.0.0.1:5432:5432"
+      - 3306
+    ports:
+      - "127.0.0.1:3306:3306"
     networks:
       - test
     secrets:
       - go-test-db-user
       - go-test-db-password
     user: ${DOCKER_USER}
-    volumes:
-      - ./data/go-test-mysql/data:/var/lib/postgresql/data
 
   go-test-postgres:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     environment:
       - PGDATA=/var/lib/postgresql/data/pgdata
       - POSTGRES_USER_FILE=/run/secrets/go-test-db-user
@@ -52,8 +51,6 @@ services:
       - go-test-db-user
       - go-test-db-password
     user: ${DOCKER_USER}
-    volumes:
-      - ./data/go-test-postgres/data:/var/lib/postgresql/data
 
   go-test-dlv:
     build:
@@ -61,9 +58,10 @@ services:
       dockerfile: Dockerfile
       target: "go-test-dlv"
     image: go-test-dlv
-    command: [ "dlv", "test", "--listen=:40000", "--headless=true", "--api-version=2", "--accept-multiclient", "./...", "--", "-test.v", "-test.run", "^TestCreatedAtRepository_Create_WithADuplicatePrimaryKeyFails" ]
+    command: [ "dlv", "test", "--listen=:40000", "--headless=true", "--api-version=2", "--accept-multiclient", "./internal", "--", "-test.v", "-test.run", "^TestQueryExecutor_Execute_PostgresTypes" ]
     environment:
-      - DB_HOST=go-test-db:5432
+      - MYSQL_DB_HOST=go-test-mysql:3306
+      - POSTGRES_DB_HOST=go-test-postgres:5432
       - DB_USER_FILE=/run/secrets/go-test-db-user
       - DB_PASSWORD_FILE=/run/secrets/go-test-db-password
     expose:
@@ -88,3 +86,4 @@ secrets:
     file: docker/go-test/secrets/user
   go-test-db-password:
     file: docker/go-test/secrets/password
+

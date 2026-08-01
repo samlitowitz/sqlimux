@@ -25,3 +25,7 @@ tasks:
   docker-test:
     cmds:
       - docker-compose -f docker-compose.dist.yaml run --rm --build go-test
+
+  docker-test-dlv:
+    cmds:
+      - docker-compose -f docker-compose.dist.yaml up go-test-dlv

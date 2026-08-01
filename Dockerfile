@@ -36,5 +36,4 @@ CMD [ "go", "test", "-v", "./..." ]
 FROM go-test AS go-test-dlv
 
 # Install delver
-RUN --mount=type=cache,mode=0755,target=/go/bin go install github.com/go-delve/delve/cmd/dlv@latest \
-  && cp /go/bin/dlv /usr/local/bin/dlv
+RUN --mount=type=cache,mode=0755,target=/go/bin go install github.com/go-delve/delve/cmd/dlv@latest

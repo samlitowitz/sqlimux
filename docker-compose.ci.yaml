@@ -5,6 +5,3 @@ services:
   go-test-postgres:
     ports: !reset []
     volumes: !reset []
-  go-test-sqlite:
-    ports: !reset [ ]
-    volumes: !reset [ ]

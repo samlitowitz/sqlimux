@@ -6,6 +6,7 @@ services:
       target: "go-test"
     environment:
       - MYSQL_DB_HOST=go-test-mysql:3306
+      - MYSQL_DATABASE_FILE=/run/secrets/go-test-mysql-database
       - POSTGRES_DB_HOST=go-test-postgres:5432
       - DB_USER_FILE=/run/secrets/go-test-db-user
       - DB_PASSWORD_FILE=/run/secrets/go-test-db-password
@@ -17,11 +18,13 @@ services:
     secrets:
       - go-test-db-user
       - go-test-db-password
+      - go-test-mysql-database
 
   go-test-mysql:
     image: mysql:lts-oraclelinux9
     environment:
       - MYSQL_ROOT_PASSWORD=123456
+      - MYSQL_DATABASE_FILE=/run/secrets/go-test-mysql-database
       - MYSQL_USER_FILE=/run/secrets/go-test-db-user
       - MYSQL_PASSWORD_FILE=/run/secrets/go-test-db-password
     expose:
@@ -33,6 +36,7 @@ services:
     secrets:
       - go-test-db-user
       - go-test-db-password
+      - go-test-mysql-database
     user: ${DOCKER_USER}
 
   go-test-postgres:
@@ -58,9 +62,10 @@ services:
       dockerfile: Dockerfile
       target: "go-test-dlv"
     image: go-test-dlv
-    command: [ "dlv", "test", "--listen=:40000", "--headless=true", "--api-version=2", "--accept-multiclient", "./internal", "--", "-test.v", "-test.run", "^TestQueryExecutor_Execute_PostgresTypes" ]
+    command: [ "dlv", "test", "--listen=:40000", "--headless=true", "--api-version=2", "--accept-multiclient", "./internal", "--", "-test.v", "-test.run", "^TestQueryExecutor_Execute_MySQLTypes" ]
     environment:
       - MYSQL_DB_HOST=go-test-mysql:3306
+      - MYSQL_DATABASE_FILE=/run/secrets/go-test-mysql-database
       - POSTGRES_DB_HOST=go-test-postgres:5432
       - DB_USER_FILE=/run/secrets/go-test-db-user
       - DB_PASSWORD_FILE=/run/secrets/go-test-db-password
@@ -76,6 +81,7 @@ services:
     secrets:
       - go-test-db-user
       - go-test-db-password
+      - go-test-mysql-database
 
 networks:
   test:
@@ -86,4 +92,5 @@ secrets:
     file: docker/go-test/secrets/user
   go-test-db-password:
     file: docker/go-test/secrets/password
-
+  go-test-mysql-database:
+    file: docker/go-test/secrets/database

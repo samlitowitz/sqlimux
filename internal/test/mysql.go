@@ -49,6 +49,10 @@ func mysqlDSNFromEnv() (string, error) {
 	if len(passwordFile) == 0 {
 		return "", fmt.Errorf("no password file provided")
 	}
+	databaseFile := os.Getenv("MYSQL_DATABASE_FILE")
+	if len(databaseFile) == 0 {
+		return "", fmt.Errorf("no database file provided")
+	}
 
 	user, err := os.ReadFile(userFile)
 	if err != nil {
@@ -58,11 +62,16 @@ func mysqlDSNFromEnv() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("mysql dsn from env: password: %w", err)
 	}
+	database, err := os.ReadFile(databaseFile)
+	if err != nil {
+		return "", fmt.Errorf("mysql dsn from env: database: %w", err)
+	}
 
 	return fmt.Sprintf(
-		"%s:%s@tcp(%s)/",
+		"%s:%s@tcp(%s)/%s?multiStatements=true",
 		strings.TrimSpace(string(user)),
 		strings.TrimSpace(string(password)),
 		addr,
+		strings.TrimSpace(string(database)),
 	), nil
 }

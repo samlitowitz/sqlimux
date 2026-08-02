@@ -35,7 +35,7 @@ func TestQueryExecutor_Execute_MySQLTypes(t *testing.T) {
 	}
 
 	insertStmt := `
-INSERT INTO "column_type_test" (
+INSERT INTO column_type_test (
 	col_tinyint,
 	col_smallint,
 	col_mediumint,
@@ -92,9 +92,16 @@ VALUES (
 	// insert one row of values
 	now := time.Now()
 	vals := []any{
-		1, 2, 3, 4, 5, 6.1, 7.1, 8.1, []byte{0x01, 0x0, 0x0, 0x1},
+		1, 2, 3, 4, 5, 6.1, 7.1, 8.1, []byte{0x01},
 
-		now, now, now, now, now,
+		now, now, now, now, now.Year(),
+
+		"char",
+		"varchar",
+		"tinytext",
+		"text",
+		"mediumtext",
+		"longtext",
 
 		[]byte{0x0, 0x0, 0x0},
 		[]byte{0x1, 0x0, 0x0},
@@ -108,18 +115,46 @@ VALUES (
 		"a",
 	}
 	if _, err := db.ExecContext(ctx, insertStmt, vals...); err != nil {
-		t.Fatal("inserting nulls: ", err)
+		t.Fatal("inserting values: ", err)
 	}
 
 	expected := [][]string{
-		{"", "", "", "", "", "", "", "", "", "", ""},
-		{"1", "3.141", "text", "blob"},
+		{
+			"", "", "", "", "", "", "", "", "",
+			"", "", "", "", "",
+			"", "", "", "", "", "",
+			"", "", "", "", "", "",
+			"", "", "",
+		},
+		{
+			"1", "2", "3", "4", "5", "6.10", "7.1", "8.1", string([]byte{0x01}),
+
+			now.Format(time.DateOnly), now.Format(time.TimeOnly), now.Format(time.DateTime), now.Format(time.DateTime), now.Format("2006"),
+
+			"char",
+			"varchar",
+			"tinytext",
+			"text",
+			"mediumtext",
+			"longtext",
+
+			string([]byte{0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}),
+			string([]byte{0x1, 0x0, 0x0}),
+			string([]byte{0x0, 0x1, 0x0}),
+			string([]byte{0x1, 0x1, 0x0}),
+			string([]byte{0x0, 0x0, 0x1}),
+			string([]byte{0x1, 0x0, 0x1}),
+
+			`{"a": 0, "b": "b"}`,
+			"value1",
+			"a",
+		},
 	}
 
 	// execute select query
 	executor := internal.NewQueryExecutor(db)
 
-	actual, err := executor.Execute(ctx, `SELECT * FROM "column_type_test"`)
+	actual, err := executor.Execute(ctx, `SELECT * FROM column_type_test`)
 	if err != nil {
 		t.Fatal("query executor: ", err)
 	}
@@ -195,7 +230,7 @@ VALUES (
 		true,
 	}
 	if _, err := db.ExecContext(ctx, insertStmt, vals...); err != nil {
-		t.Fatal("postgres: inserting nulls: ", err)
+		t.Fatal("postgres: inserting values: ", err)
 	}
 
 	expected := [][]string{
@@ -250,7 +285,7 @@ VALUES (?, ?, ?, ?)
 	}
 	// insert one row of values
 	if _, err := db.ExecContext(ctx, insertStmt, 1, 3.141, "text", "blob"); err != nil {
-		t.Fatal("sqlite: inserting nulls: ", err)
+		t.Fatal("sqlite: inserting values: ", err)
 	}
 
 	expected := [][]string{

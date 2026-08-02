@@ -8,10 +8,6 @@ import (
 	"github.com/spf13/viper"
 )
 
-const (
-	TargetsKey = "target"
-)
-
 type DBEngine string
 
 const (

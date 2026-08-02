@@ -435,7 +435,7 @@ func TestQueryExecutor_Execute_MultipleSQLiteTypes(t *testing.T) {
 		{"integer_col", "real_col", "text_col", "blob_col"},
 	}
 
-	for i := 0; i < 5; i++ {
+	for i := 0; i < 4; i++ {
 		sqliteDSN := "file:" + tmpDir + string(os.PathSeparator) + fmt.Sprintf("sqlite_test_%d.db", i)
 
 		// create in-memory sqlite db

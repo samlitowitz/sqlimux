@@ -13,7 +13,6 @@ import (
 
 func NewMySQLDB(t *testing.T) *sql.DB {
 	dsn, err := mysqlDSNFromEnv()
-	t.Log("mysql DSN: ", dsn)
 	if err != nil {
 		t.Fatal("mysql: dsn: ", err)
 	}

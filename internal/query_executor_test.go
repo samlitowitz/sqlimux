@@ -3,6 +3,7 @@ package internal_test
 import (
 	"context"
 	_ "embed"
+	"sync"
 	"testing"
 	"time"
 
@@ -154,7 +155,28 @@ VALUES (
 	// execute select query
 	executor := internal.NewQueryExecutor(db)
 
-	actual, err := executor.Execute(ctx, `SELECT * FROM column_type_test`)
+	var wg sync.WaitGroup
+	var actual [][]string
+
+	wg.Add(1)
+
+	go func(in <-chan []string, results *[][]string) {
+		defer wg.Done()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case result, ok := <-in:
+				if !ok {
+					return
+				}
+				*results = append(*results, result)
+			default:
+			}
+		}
+	}(executor.Out(), &actual)
+
+	err := executor.Execute(ctx, `SELECT * FROM column_type_test`)
 	if err != nil {
 		t.Fatal("query executor: ", err)
 	}
@@ -253,7 +275,28 @@ VALUES (
 	// execute select query
 	executor := internal.NewQueryExecutor(db)
 
-	actual, err := executor.Execute(ctx, `SELECT * FROM "column_type_test"`)
+	var wg sync.WaitGroup
+	var actual [][]string
+
+	wg.Add(1)
+
+	go func(in <-chan []string, results *[][]string) {
+		defer wg.Done()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case result, ok := <-in:
+				if !ok {
+					return
+				}
+				*results = append(*results, result)
+			default:
+			}
+		}
+	}(executor.Out(), &actual)
+
+	err := executor.Execute(ctx, `SELECT * FROM "column_type_test"`)
 	if err != nil {
 		t.Fatal("postgres: query executor: ", err)
 	}
@@ -296,10 +339,33 @@ VALUES (?, ?, ?, ?)
 	// execute select query
 	executor := internal.NewQueryExecutor(db)
 
-	actual, err := executor.Execute(ctx, `SELECT * FROM "column_type_test"`)
+	var wg sync.WaitGroup
+	var actual [][]string
+
+	wg.Add(1)
+
+	go func(in <-chan []string, results *[][]string) {
+		defer wg.Done()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case result, ok := <-in:
+				if !ok {
+					return
+				}
+				*results = append(*results, result)
+			default:
+			}
+		}
+	}(executor.Out(), &actual)
+
+	err := executor.Execute(ctx, `SELECT * FROM "column_type_test"`)
 	if err != nil {
 		t.Fatal("sqlite: query executor: ", err)
 	}
+
+	wg.Wait()
 
 	// assert correct values
 	if diff := cmp.Diff(expected, actual); diff != "" {

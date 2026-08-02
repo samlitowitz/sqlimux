@@ -1,6 +1,11 @@
 package cmd
 
 import (
+	"context"
+	"fmt"
+	"os"
+
+	"github.com/samlitowitz/sqlimux/internal"
 	"github.com/samlitowitz/sqlimux/internal/targets"
 	"github.com/spf13/cobra"
 )
@@ -27,6 +32,7 @@ func Root() *cobra.Command {
 			if err != nil {
 				return SQLFileRequiredError{}
 			}
+			sqlFile := args[0]
 
 			targetsFile, err := self.Flags().GetString(TargetsFlag)
 			if err != nil {
@@ -36,9 +42,16 @@ func Root() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			_ = targetsCfg
 
-			return nil
+			sqlString, err := os.ReadFile(sqlFile)
+			if err != nil {
+				return fmt.Errorf("failed to load sql file to execute: %w", err)
+			}
+
+			ctx := context.Background()
+			executor := internal.NewQueryExecutor(*targetsCfg)
+
+			return executor.Execute(ctx, string(sqlString), os.Stdout)
 		},
 	}
 	rootCmd.Flags().String(TargetsFlag, "", "targets file, see schema definition at https://github.com/samlitowitz/sqlimux/blob/master/assets/schema/targets.json")

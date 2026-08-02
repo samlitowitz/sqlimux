@@ -12,7 +12,7 @@ import (
 )
 
 func NewMySQLDB(t *testing.T) *sql.DB {
-	dsn, err := mysqlDSNFromEnv()
+	dsn, err := MySQLDSNFromEnv()
 	if err != nil {
 		t.Fatal("mysql: dsn: ", err)
 	}
@@ -35,7 +35,7 @@ func NewMySQLDB(t *testing.T) *sql.DB {
 	return db
 }
 
-func mysqlDSNFromEnv() (string, error) {
+func MySQLDSNFromEnv() (string, error) {
 	addr := os.Getenv("MYSQL_DB_HOST")
 	if len(addr) == 0 {
 		return "", fmt.Errorf("no host provided")

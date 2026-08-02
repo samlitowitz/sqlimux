@@ -12,7 +12,7 @@ import (
 )
 
 func NewPostgresDB(t *testing.T) *sql.DB {
-	dburl, err := postgresDSNFromEnv()
+	dburl, err := PostgresDSNFromEnv()
 	if err != nil {
 		t.Fatal("pgsql: dburl: ", err)
 	}
@@ -29,7 +29,7 @@ func NewPostgresDB(t *testing.T) *sql.DB {
 	return db
 }
 
-func postgresDSNFromEnv() (string, error) {
+func PostgresDSNFromEnv() (string, error) {
 	host := os.Getenv("POSTGRES_DB_HOST")
 	if len(host) == 0 {
 		return "", fmt.Errorf("no host provided")

@@ -13,7 +13,7 @@ type DBEngine string
 const (
 	MySQL    DBEngine = "mysql"
 	Postgres DBEngine = "postgres"
-	SQLite   DBEngine = "SQLite"
+	SQLite   DBEngine = "sqlite"
 )
 
 func (dbe DBEngine) IsValid() bool {

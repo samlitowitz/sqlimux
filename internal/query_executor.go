@@ -9,6 +9,11 @@ import (
 
 	targetsPkg "github.com/samlitowitz/sqlimux/internal/targets"
 	"golang.org/x/sync/errgroup"
+
+	_ "github.com/go-sql-driver/mysql"
+	_ "github.com/jackc/pgx/v5"
+	_ "github.com/jackc/pgx/v5/stdlib"
+	_ "modernc.org/sqlite"
 )
 
 type TargetError struct {

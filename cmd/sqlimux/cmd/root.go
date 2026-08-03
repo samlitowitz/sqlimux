@@ -22,11 +22,12 @@ func (e SQLFileRequiredError) Error() string {
 
 func Root() *cobra.Command {
 	rootCmd := &cobra.Command{
-		Use:           "sqlimux [sql-file-to-execute]",
+		Use:           "sqlimux sql-file-to-execute",
 		Short:         "SQL IMUX",
 		Long:          "SQL IMUX, run the same query across multiple servers and combine the results",
-		SilenceErrors: true,
+		SilenceErrors: false,
 		SilenceUsage:  true,
+		Args:          cobra.MatchAll(cobra.ExactArgs(1), cobra.OnlyValidArgs),
 		RunE: func(self *cobra.Command, args []string) error {
 			err := cobra.ExactArgs(1)(self, args)
 			if err != nil {

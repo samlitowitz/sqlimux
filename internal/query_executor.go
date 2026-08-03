@@ -47,7 +47,7 @@ func (qe *QueryExecutor) Execute(parentCtx context.Context, query string, w io.W
 	for _, target := range qe.targets.Targets {
 		target := target
 		g.Go(func() error {
-			err := executeOnTarget(gCtx, target, query, headerChan, recordsChan)
+			err := executeOnTarget(gCtx, qe.targets.IncludeTargetID, target, query, headerChan, recordsChan)
 			if err != nil {
 				return &TargetError{Target: target, Err: err}
 			}
@@ -126,7 +126,14 @@ RecordsLoop:
 	return groupErr
 }
 
-func executeOnTarget(ctx context.Context, target targetsPkg.Target, query string, headerChan chan<- []string, recordsChan chan<- []string) error {
+func executeOnTarget(
+	ctx context.Context,
+	includeTargetID bool,
+	target targetsPkg.Target,
+	query string,
+	headerChan chan<- []string,
+	recordsChan chan<- []string,
+) error {
 	var db *sql.DB
 	var err error
 	switch target.Type {
@@ -161,14 +168,27 @@ func executeOnTarget(ctx context.Context, target targetsPkg.Target, query string
 	if err != nil {
 		return fmt.Errorf("failed retrieving column types: %w", err)
 	}
-	colHeaders := make([]string, 0, len(colTypes))
+
+	// number of columns we write, different than number of columns we scan
+	// because if `includeTargetID` then we add a column of our own to the output
+	// which is not from the DB
+	outColsCount := len(colTypes)
+	if includeTargetID {
+		outColsCount += 1
+	}
+
+	colHeaders := make([]string, 0, outColsCount)
+	if includeTargetID {
+		colHeaders = append(colHeaders, "targetID")
+	}
 	for _, colType := range colTypes {
 		colHeaders = append(colHeaders, colType.Name())
 	}
 	headerChan <- colHeaders
 
-	values := make([]sql.RawBytes, len(colTypes))
-	scanArgs := make([]any, len(colTypes))
+	valColsCount := len(colTypes)
+	values := make([]sql.RawBytes, valColsCount)
+	scanArgs := make([]any, valColsCount)
 	for i := range values {
 		scanArgs[i] = &values[i]
 	}
@@ -182,13 +202,16 @@ func executeOnTarget(ctx context.Context, target targetsPkg.Target, query string
 			if err != nil {
 				return fmt.Errorf("failed scanning row: %w", err)
 			}
-			rowResult := make([]string, len(colTypes))
-			for i, colBytes := range values {
+			rowResult := make([]string, 0, outColsCount)
+			if includeTargetID {
+				rowResult = append(rowResult, target.TargetID)
+			}
+			for _, colBytes := range values {
 				if colBytes == nil {
-					rowResult[i] = ""
+					rowResult = append(rowResult, "")
 					continue
 				}
-				rowResult[i] = string(colBytes)
+				rowResult = append(rowResult, string(colBytes))
 			}
 			recordsChan <- rowResult
 		}

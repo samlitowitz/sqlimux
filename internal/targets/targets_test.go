@@ -34,6 +34,7 @@ func TestFromFile(t *testing.T) {
 	// -- END -- //
 
 	expectedTargets := targets.Targets{
+		IncludeTargetID: true,
 		Targets: []targets.Target{
 			{
 				TargetID: string(targets.MySQL),
@@ -61,6 +62,7 @@ func TestFromFile(t *testing.T) {
 	targetsFileName := tmpDir + string(os.PathSeparator) + "targets.json"
 	targetsCfg := viper.New()
 	targetsCfg.SetConfigName(targetsFileName)
+	targetsCfg.Set("includeTargetID", expectedTargets.IncludeTargetID)
 	targetsCfg.Set("targets", expectedTargets.Targets)
 
 	err = targetsCfg.WriteConfigAs(targetsFileName)

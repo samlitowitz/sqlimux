@@ -4,6 +4,11 @@
   "description": "Targets for SQL IMUX",
   "type": "object",
   "properties": {
+    "includeTargetID": {
+      "description": "Include the targetID as a column in the results",
+      "type": "boolean",
+      "default": false
+    },
     "targets": {
       "description": "The list of servers to run the query against",
       "type": "array",

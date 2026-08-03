@@ -25,7 +25,8 @@ func (dbe DBEngine) IsValid() bool {
 }
 
 type Targets struct {
-	Targets []Target `mapstructure:"targets" json:"targets" yaml:"targets"`
+	IncludeTargetID bool     `mapstructure:"includeTargetID" json:"includeTargetID" yaml:"includeTargetID"'`
+	Targets         []Target `mapstructure:"targets" json:"targets" yaml:"targets"`
 }
 
 type Target struct {

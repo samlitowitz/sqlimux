@@ -12,7 +12,9 @@ tasks:
 
   release:
     cmds:
-      - go build -o {{.TARGETDIR}}//{{.BIN}} ./cmd/{{.BIN}}
+      - go build {{.LDFLAGS}} -o {{.TARGETDIR}}//{{.BIN}} ./cmd/{{.BIN}}
+    vars:
+      LDFLAGS: -ldflags "-s -w"
 
   debug:
     cmds:

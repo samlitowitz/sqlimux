@@ -24,6 +24,10 @@ tasks:
     cmds:
       - golangci-lint run ./...
 
+  docker-down:
+    cmds:
+      - docker-compose -f docker-compose.dist.yaml down
+
   docker-test:
     cmds:
       - docker-compose -f docker-compose.dist.yaml run --rm --build go-test

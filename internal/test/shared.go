@@ -35,7 +35,7 @@ func Chtmpdir(t *testing.T) (restore func()) {
 		if err := os.Chdir(oldwd); err != nil {
 			t.Fatalf("chtmpdir: %v", err)
 		}
-		os.RemoveAll(d)
+		_ = os.RemoveAll(d)
 	}
 }
 

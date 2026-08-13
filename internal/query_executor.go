@@ -82,13 +82,7 @@ HeaderLoop:
 	}
 	// discard the rest of headers
 	go func() {
-		for {
-			select {
-			case _, ok := <-headerChan:
-				if !ok {
-					return
-				}
-			}
+		for range headerChan {
 		}
 	}()
 

@@ -184,9 +184,9 @@ VALUES (
 	targets := targetsPkg.Targets{
 		Targets: []targetsPkg.Target{
 			{
-				"mysqlTest1",
-				targetsPkg.MySQL,
-				mysqlDSN,
+				TargetID: "mysqlTest1",
+				Type:     targetsPkg.MySQL,
+				DSN:      mysqlDSN,
 			},
 		},
 	}
@@ -315,9 +315,9 @@ VALUES (
 	targets := targetsPkg.Targets{
 		Targets: []targetsPkg.Target{
 			{
-				"postgresTest1",
-				targetsPkg.Postgres,
-				postgresDSN,
+				TargetID: "postgresTest1",
+				Type:     targetsPkg.Postgres,
+				DSN:      postgresDSN,
 			},
 		},
 	}
@@ -389,9 +389,9 @@ VALUES (?, ?, ?, ?)
 	targets := targetsPkg.Targets{
 		Targets: []targetsPkg.Target{
 			{
-				"sqliteTest1",
-				targetsPkg.SQLite,
-				sqliteDSN,
+				TargetID: "sqliteTest1",
+				Type:     targetsPkg.SQLite,
+				DSN:      sqliteDSN,
 			},
 		},
 	}

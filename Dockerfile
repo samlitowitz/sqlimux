@@ -3,9 +3,9 @@ ARG TARGET_MODULE=github.com/samlitowitz/sqlimux
 ############################
 # -- go-build
 ############################
-FROM golang:1.27-trixie AS go-build
+FROM golang:1.27-alpine AS go-build
 
-RUN apk add --update curl git && \
+RUN apk add --no-cache --update curl git make build-base && \
     rm -rf /var/cache/apk/*
 
 # Install Task

@@ -28,7 +28,7 @@ FROM go-build AS go-test
 
 WORKDIR $GOPATH/src/${TARGET_MODULE}
 
-CMD [ "go", "test", "-v", "./..." ]
+CMD [ "go", "test", "-race", "-v", "./..." ]
 
 ############################
 # -- go-test-dlv

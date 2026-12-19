@@ -6,6 +6,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"sync"
 
 	targetsPkg "github.com/samlitowitz/sqlimux/internal/targets"
 	"golang.org/x/sync/errgroup"
@@ -26,11 +27,17 @@ func (err TargetError) Error() string {
 }
 
 type QueryExecutor struct {
-	targets targetsPkg.Targets
+	haltOnFailure bool
+	targets       targetsPkg.Targets
 }
 
-func NewQueryExecutor(targets targetsPkg.Targets) *QueryExecutor {
+func NewQueryExecutor(targets targetsPkg.Targets, opts ...Option) *QueryExecutor {
+	options := options{}
+	for _, opt := range opts {
+		opt.apply(&options)
+	}
 	return &QueryExecutor{
+		options.haltOnFailure,
 		targets,
 	}
 }
@@ -39,17 +46,40 @@ func (qe *QueryExecutor) Execute(parentCtx context.Context, query string, w io.W
 	childCtx, childCancel := context.WithCancel(parentCtx)
 	defer childCancel()
 
+	var headerOnce sync.Once
 	headerChan := make(chan []string)
 	recordsChan := make(chan []string, len(qe.targets.Targets))
+
+	errChan := make(chan error)
+	var allErrors []error
+
+	if !qe.haltOnFailure {
+		go func() {
+			for {
+				select {
+				case err, ok := <-errChan:
+					if !ok {
+						return
+					}
+					allErrors = append(allErrors, err)
+				default:
+				}
+			}
+		}()
+	}
 
 	g, gCtx := errgroup.WithContext(childCtx)
 
 	for _, target := range qe.targets.Targets {
 		target := target
 		g.Go(func() error {
-			err := executeOnTarget(gCtx, qe.targets.IncludeTargetID, target, query, headerChan, recordsChan)
+			err := executeOnTarget(gCtx, &headerOnce, qe.targets.IncludeTargetID, target, query, headerChan, recordsChan)
 			if err != nil {
-				return &TargetError{Target: target, Err: err}
+				if qe.haltOnFailure {
+					return &TargetError{Target: target, Err: err}
+				}
+				errChan <- &TargetError{Target: target, Err: err}
+				return nil
 			}
 			return nil
 		})
@@ -64,50 +94,26 @@ func (qe *QueryExecutor) Execute(parentCtx context.Context, query string, w io.W
 	csvW := csv.NewWriter(w)
 	defer csvW.Flush()
 
-HeaderLoop:
-	for {
-		select {
-		case header, ok := <-headerChan:
-			if !ok {
-				return nil
-			}
-			err := csvW.Write(header)
-			if err != nil {
-				return fmt.Errorf("write header failure: %w", err)
-			}
-			break HeaderLoop
-		case <-gCtx.Done():
-			break HeaderLoop
+	if header, ok := <-headerChan; ok {
+		if err := csvW.Write(header); err != nil {
+			return fmt.Errorf("write header failure: %w", err)
 		}
 	}
-	// discard the rest of headers
-	go func() {
-		for range headerChan {
-		}
-	}()
 
 	var csvWriteErr error
 
-RecordsLoop:
-	for {
-		select {
-		case record, ok := <-recordsChan:
-			if !ok {
-				break RecordsLoop
-			}
-			err := csvW.Write(record)
-			if err != nil {
-				csvWriteErr = fmt.Errorf("write record failure: %w", err)
-				childCancel()
-			}
+	for record := range recordsChan {
+		if err := csvW.Write(record); err != nil {
+			csvWriteErr = fmt.Errorf("write record failure: %w", err)
+			childCancel()
+			break
+		}
+	}
+	csvW.Flush()
 
-		case <-gCtx.Done():
-			csvW.Flush()
-			go func() {
-				for range recordsChan {
-				}
-			}()
-			break RecordsLoop
+	if csvWriteErr == nil {
+		if err := csvW.Error(); err != nil {
+			csvWriteErr = fmt.Errorf("flush csv failure: %w", err)
 		}
 	}
 
@@ -122,6 +128,7 @@ RecordsLoop:
 
 func executeOnTarget(
 	ctx context.Context,
+	headerOnce *sync.Once,
 	includeTargetID bool,
 	target targetsPkg.Target,
 	query string,
@@ -171,14 +178,20 @@ func executeOnTarget(
 		outColsCount += 1
 	}
 
-	colHeaders := make([]string, 0, outColsCount)
-	if includeTargetID {
-		colHeaders = append(colHeaders, "targetID")
+	if err = ctx.Err(); err != nil {
+		return err
 	}
-	for _, colType := range colTypes {
-		colHeaders = append(colHeaders, colType.Name())
-	}
-	headerChan <- colHeaders
+
+	headerOnce.Do(func() {
+		colHeaders := make([]string, 0, outColsCount)
+		if includeTargetID {
+			colHeaders = append(colHeaders, "targetID")
+		}
+		for _, colType := range colTypes {
+			colHeaders = append(colHeaders, colType.Name())
+		}
+		headerChan <- colHeaders
+	})
 
 	valColsCount := len(colTypes)
 	values := make([]sql.RawBytes, valColsCount)

@@ -3,7 +3,7 @@ ARG TARGET_MODULE=github.com/samlitowitz/sqlimux
 ############################
 # -- go-build
 ############################
-FROM golang:1.26-alpine AS go-build
+FROM golang:1.27-trixie AS go-build
 
 RUN apk add --update curl git && \
     rm -rf /var/cache/apk/*
@@ -27,6 +27,8 @@ RUN task release
 FROM go-build AS go-test
 
 WORKDIR $GOPATH/src/${TARGET_MODULE}
+
+ENV CGO_ENABLED=1
 
 CMD [ "go", "test", "-race", "-v", "./..." ]
 
